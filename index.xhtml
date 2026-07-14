@@ -105,11 +105,11 @@
       color: #fff;
       margin-bottom: .75rem;
     }
-    .q-card:nth-child(5n+1) .q-number { background: linear-gradient(135deg, #a855f7, #6366f1); }
-    .q-card:nth-child(5n+2) .q-number { background: linear-gradient(135deg, #3b82f6, #06b6d4); }
-    .q-card:nth-child(5n+3) .q-number { background: linear-gradient(135deg, #ec4899, #f97316); }
-    .q-card:nth-child(5n+4) .q-number { background: linear-gradient(135deg, #22c55e, #06b6d4); }
-    .q-card:nth-child(5n+5) .q-number { background: linear-gradient(135deg, #f97316, #ef4444); }
+    .q-card:nth-of-type(5n+1) .q-number { background: linear-gradient(135deg, #a855f7, #6366f1); }
+    .q-card:nth-of-type(5n+2) .q-number { background: linear-gradient(135deg, #3b82f6, #06b6d4); }
+    .q-card:nth-of-type(5n+3) .q-number { background: linear-gradient(135deg, #ec4899, #f97316); }
+    .q-card:nth-of-type(5n+4) .q-number { background: linear-gradient(135deg, #22c55e, #06b6d4); }
+    .q-card:nth-of-type(5n+5) .q-number { background: linear-gradient(135deg, #f97316, #ef4444); }
     .q-text {
       font-size: 1.05rem;
       font-weight: 600;
@@ -192,23 +192,6 @@
       color: var(--text-dim);
       margin-top: .3rem;
     }
-    .btn-check {
-      display: block;
-      width: 100%;
-      padding: 1rem;
-      margin-top: 1rem;
-      border: none;
-      border-radius: .75rem;
-      font-family: inherit;
-      font-size: 1.05rem;
-      font-weight: 700;
-      cursor: pointer;
-      color: #fff;
-      background: linear-gradient(135deg, var(--accent-violet), var(--accent-pink));
-      transition: opacity .3s, transform .15s;
-    }
-    .btn-check:hover { opacity: .9; }
-    .btn-check:active { transform: scale(.985); }
     .footer {
       text-align: center;
       padding: 2rem 1rem;
@@ -374,47 +357,63 @@
       const cards = document.querySelectorAll('.q-card');
       const banner = document.getElementById('scoreBanner');
       const scoreNum = document.getElementById('scoreNum');
-      let answered = {};
+      const totalQuestions = cards.length;
+      let answeredCount = 0;
+      let correctCount = 0;
 
       cards.forEach(function (card) {
         const correct = card.getAttribute('data-correct');
         const items = card.querySelectorAll('.options li');
+
         items.forEach(function (li) {
           li.addEventListener('click', function () {
-            if (answered[card]) return;
-            answered[card] = true;
+            // Если вопрос уже отвечен — игнорируем
+            if (card.hasAttribute('data-answered')) return;
 
-            const val = li.getAttribute('data-val');
-            if (val === correct) {
+            // Отмечаем вопрос как отвеченный
+            card.setAttribute('data-answered', 'true');
+            answeredCount++;
+
+            const selected = li.getAttribute('data-val');
+            let isCorrect = false;
+
+            // Подсветка выбранного ответа
+            if (selected === correct) {
               li.classList.add('correct');
+              isCorrect = true;
             } else {
               li.classList.add('wrong');
+              // Показать правильный ответ
               items.forEach(function (x) {
                 if (x.getAttribute('data-val') === correct) {
                   x.classList.add('correct');
                 }
               });
             }
-            card.querySelector('.explanation').classList.add('show');
+
+            if (isCorrect) {
+              correctCount++;
+            }
+
+            // Показать объяснение
+            const explanation = card.querySelector('.explanation');
+            if (explanation) {
+              explanation.classList.add('show');
+            }
+
+            // Обновить счёт
             updateScore();
+
+            // Если все вопросы отвечены — показать баннер
+            if (answeredCount === totalQuestions) {
+              banner.classList.add('show');
+            }
           });
         });
       });
 
       function updateScore() {
-        var score = 0;
-        cards.forEach(function (card) {
-          if (!answered[card]) return;
-          var correct = card.getAttribute('data-correct');
-          var sel = card.querySelector('.options li.correct');
-          if (sel && sel.getAttribute('data-val') === correct && !sel.classList.contains('wrong')) {
-            score++;
-          }
-        });
-        scoreNum.textContent = score + ' / ' + cards.length;
-        if (Object.keys(answered).length === cards.length) {
-          banner.classList.add('show');
-        }
+        scoreNum.textContent = correctCount + ' / ' + totalQuestions;
       }
     })();
     // ]]>
