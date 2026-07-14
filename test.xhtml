@@ -1,0 +1,424 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DreamShaper 8 — Тест параметров</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&amp;display=swap');
+    :root {
+      --bg: #0f0e17;
+      --card: #1a1825;
+      --accent-violet: #a855f7;
+      --accent-blue: #3b82f6;
+      --accent-cyan: #06b6d4;
+      --accent-pink: #ec4899;
+      --accent-green: #22c55e;
+      --accent-orange: #f97316;
+      --text: #f0eef6;
+      --text-dim: #9892a6;
+      --correct-bg: rgba(34,197,94,.12);
+      --correct-border: #22c55e;
+      --wrong-bg: rgba(239,68,68,.08);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 4rem 2rem 3.5rem;
+      text-align: center;
+      background: linear-gradient(135deg, #1e1b4b 0%, #581c87 40%, #be185d 70%, #f97316 100%);
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0L60 30L30 60L0 30Z' fill='none' stroke='%23ffffff08' stroke-width='1'/%3E%3C/svg%3E");
+      opacity: .45;
+    }
+    .hero h1 {
+      position: relative;
+      z-index: 1;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: -.02em;
+      background: linear-gradient(to right, #fde68a, #f0abfc, #93c5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero .subtitle {
+      position: relative;
+      z-index: 1;
+      margin-top: .75rem;
+      font-size: 1.05rem;
+      color: rgba(255,255,255,.8);
+      max-width: 600px;
+      margin-inline: auto;
+    }
+    .badge {
+      display: inline-block;
+      position: relative;
+      z-index: 1;
+      margin-top: 1.2rem;
+      padding: .35rem 1rem;
+      border-radius: 999px;
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      background: rgba(255,255,255,.15);
+      backdrop-filter: blur(6px);
+      color: #fde68a;
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    .q-card {
+      position: relative;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 1rem;
+      padding: 1.75rem 1.5rem;
+      margin-bottom: 2rem;
+      transition: border-color .3s;
+    }
+    .q-card:hover { border-color: rgba(168,85,247,.35); }
+    .q-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.2rem;
+      height: 2.2rem;
+      border-radius: .55rem;
+      font-weight: 900;
+      font-size: .9rem;
+      color: #fff;
+      margin-bottom: .75rem;
+    }
+    .q-card:nth-child(5n+1) .q-number { background: linear-gradient(135deg, #a855f7, #6366f1); }
+    .q-card:nth-child(5n+2) .q-number { background: linear-gradient(135deg, #3b82f6, #06b6d4); }
+    .q-card:nth-child(5n+3) .q-number { background: linear-gradient(135deg, #ec4899, #f97316); }
+    .q-card:nth-child(5n+4) .q-number { background: linear-gradient(135deg, #22c55e, #06b6d4); }
+    .q-card:nth-child(5n+5) .q-number { background: linear-gradient(135deg, #f97316, #ef4444); }
+    .q-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    .options { list-style: none; }
+    .options li {
+      position: relative;
+      padding: .7rem 1rem .7rem 2.8rem;
+      margin-bottom: .45rem;
+      border-radius: .6rem;
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.05);
+      cursor: pointer;
+      transition: background .25s, border-color .25s;
+      font-size: .95rem;
+    }
+    .options li:hover {
+      background: rgba(168,85,247,.08);
+      border-color: rgba(168,85,247,.25);
+    }
+    .options li .letter {
+      position: absolute;
+      left: .85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 1.6rem;
+      height: 1.6rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: .35rem;
+      font-weight: 700;
+      font-size: .78rem;
+      background: rgba(255,255,255,.06);
+      color: var(--text-dim);
+    }
+    .options li.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+    }
+    .options li.correct .letter {
+      background: var(--correct-border);
+      color: #fff;
+    }
+    .options li.wrong {
+      background: var(--wrong-bg);
+      border-color: rgba(239,68,68,.3);
+    }
+    .explanation {
+      display: none;
+      margin-top: 1rem;
+      padding: .85rem 1rem;
+      border-radius: .6rem;
+      background: rgba(34,197,94,.06);
+      border-left: 3px solid var(--accent-green);
+      font-size: .9rem;
+      color: #b8e0c8;
+    }
+    .explanation.show { display: block; }
+    .score-banner {
+      display: none;
+      text-align: center;
+      padding: 2rem 1.5rem;
+      border-radius: 1rem;
+      background: linear-gradient(135deg, #1e1b4b, #581c87);
+      border: 1px solid rgba(168,85,247,.3);
+      margin-bottom: 2rem;
+    }
+    .score-banner.show { display: block; }
+    .score-banner .score-num {
+      font-size: 3rem;
+      font-weight: 900;
+      background: linear-gradient(to right, #fde68a, #f0abfc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .score-banner .score-label {
+      color: var(--text-dim);
+      margin-top: .3rem;
+    }
+    .btn-check {
+      display: block;
+      width: 100%;
+      padding: 1rem;
+      margin-top: 1rem;
+      border: none;
+      border-radius: .75rem;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent-violet), var(--accent-pink));
+      transition: opacity .3s, transform .15s;
+    }
+    .btn-check:hover { opacity: .9; }
+    .btn-check:active { transform: scale(.985); }
+    .footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      font-size: .8rem;
+      color: var(--text-dim);
+      border-top: 1px solid rgba(255,255,255,.05);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hero -->
+  <header class="hero">
+    <h1>DreamShaper 8</h1>
+    <p class="subtitle">Тест по настройкам модели для Stable Diffusion — 10 вопросов, которые помогут получить идеальное качество генерации.</p>
+    <span class="badge">Stable Diffusion · Fine-tuning</span>
+  </header>
+
+  <main class="container" id="quiz">
+    <!-- Score Banner -->
+    <div class="score-banner" id="scoreBanner">
+      <div class="score-num" id="scoreNum">0 / 10</div>
+      <div class="score-label">правильных ответов</div>
+    </div>
+
+    <!-- Q1 -->
+    <div class="q-card" data-correct="B">
+      <div class="q-number">1</div>
+      <p class="q-text">Какое значение параметра CLIP Skip рекомендуется для модели DreamShaper 8, чтобы улучшить качество и стиль генерируемых изображений?</p>
+      <ul class="options">
+        <li data-val="A"><span class="letter">A</span>1</li>
+        <li data-val="B"><span class="letter">B</span>2</li>
+        <li data-val="C"><span class="letter">C</span>3</li>
+        <li data-val="D"><span class="letter">D</span>4</li>
+      </ul>
+      <div class="explanation"><strong>Ответ: B) 2</strong> — Использование CLIP Skip со значением 2 является общепринятой рекомендацией для DreamShaper 8 и способствует улучшению стиля и общего качества.</div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="q-card" data-correct="C">
+      <div class="q-number">2</div>
+      <p class="q-text">Какой диапазон шагов инференса (num_inference_steps) обеспечивает наилучший баланс между детализацией и временем генерации?</p>
+      <ul class="options">
+        <li data-val="A"><span class="letter">A</span>10–15</li>
+        <li data-val="B"><span class="letter">B</span>20–30</li>
+        <li data-val="C"><span class="letter">C</span>40–50</li>
+        <li data-val="D"><span class="letter">D</span>80–100</li>
+      </ul>
+      <div class="explanation"><strong>Ответ: C) 40–50</strong> — Увеличение шагов с 30 до 40 даёт заметное улучшение детализации; дальнейшее увеличение приводит к эффекту плато при росте времени генерации.</div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="q-card" data-correct="C">
+      <div class="q-number">3</div>
+      <p class="q-text">Для максимальной реалистичности и фотографического качества DreamShaper 8 — какой сэмплер предпочтительнее?</p>
+      <ul class="options">
+        <li data-val="A"><span class="letter">A</span>DDIM</li>
+        <li data-val="B"><span class="letter">B</span>LMSDiscreteScheduler</li>
+        <li data-val="C"><span class="letter">C</span>EulerAncestralDiscreteScheduler</li>
+        <li data-val="D"><span class="letter">D</span>DPMSolverMultistepScheduler</li>
+      </ul>
+      <div class="explanation"><strong>Ответ: C) EulerAncestralDiscreteScheduler</strong> — Эксперименты показывают, что этот сэмплер даёт более резкие, реалистичные и «фотографичные» результаты.</div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="q-card" data-correct="C">
+      <div class="q-number">4</div>
+      <p class="q-text">Какое значение CFG Scale обеспечивает лучший баланс между следствием промпта и творческой свободой, минимизируя артефакты?</p>
+      <ul class="options">
+        <li data-val="A"><span class="letter">A</span>5.0</li>
+        <li data-val="B"><span class="letter">B</span>7.5</li>
+        <li data-val="C"><span class="letter">C</span>15.0</li>
+        <li data-val="D"><span class="letter">D</span>25.0</li>
+      </ul>
+      <div class="explanation"><strong>Ответ: C) 15.0</strong> — Анализ показывает, что значение CFG Scale 15.0 обеспечивает отличный баланс между точным следованием промпту и художественным качеством без появления артефактов.</div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="q-card" data-correct="B">
+      <div class="q-number">5</div>
+      <p class="q-text">Какой приём наиболее эффективен для усиления фотореализма в негативном промпте?</p>
+      <ul class="options">
+        <li data-val="A"><span class="letter">A</span>Использование только «nsfw»</li>
+        <li data-val="B"><span class="letter">B</span>Использование «BadDream, UnrealisticDream» (эмбеддинги)</li>
+        <li data-val="C"><span class="letter">C</span>Простое перечисление «blurry, low quality»</li>
+        <li data-val="D"><span class="letter">D</span>Игнорирование негативного промпта</li>
+      </ul>
+      <div class="explanation"><strong>Ответ: B)</strong> — Использование специализированных негативных эмбеддингов BadDream и UnrealisticDream значительно повышает реализм и общее качество изображений.</div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="q-card" data-correct="A">
+      <div class="q-number">6</div>
+      <p class="q-text">Какой VAE рекомендуется использовать с DreamShaper 8 для улучшения цветопередачи и детализации?</p>
+      <ul class="options">
+        <li data-val="A"><span class="letter">A</span>vae-ft-mse-840000-ema-pruned</li>
+        <li data-val="B"><span class="letter">B</span>Стандартный VAE от SD 1.5</li>
+        <li data-val="C"><span class="letter">C</span>Любой — разницы нет</li>
+        <li data-val="D"><span class="letter">D</span>Специализированный VAE для аниме</li>
+      </ul>
+      <div class="explanation"><strong>Ответ: A) vae-ft-mse-840000-ema-pruned</strong> — Этот VAE рекомендуется для DreamShaper 8, так как он улучшает цветовую глубину и точность деталей.</div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="q-card" data-correct="B">
+      <div class="q-number">7</div>
+      <p class="q-text">Какой диапазон denoising strength оптимален для Highres Fix?</p>
+      <ul class="options">
+        <li data-val="A"><span class="letter">A</span>0.1 – 0.2</li>
+        <li data-val="B"><span class="letter">B</span>0.4 – 0.6</li>
+        <li data-val="C"><span class="letter">C</span>0.8 – 1.0</li>
+        <li data-val="D"><span class="letter">D</span>Не имеет значения</li>
+      </ul>
+      <div class="explanation"><strong>Ответ: B) 0.4 – 0.6</strong> — Этот диапазон denoising strength считается оптимальным для Highres Fix или img2img при работе с DreamShaper 8.</div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="q-card" data-correct="B">
+      <div class="q-number">8</div>
+      <p class="q-text">Какое начальное значение сида (seed) предлагается для воспроизводимости результатов?</p>
+      <ul class="options">
+        <li data-val="A"><span class="letter">A</span>42</li>
+        <li data-val="B"><span class="letter">B</span>31337</li>
+        <li data-val="C"><span class="letter">C</span>12345</li>
+        <li data-val="D"><span class="letter">D</span>Случайное значение</li>
+      </ul>
+      <div class="explanation"><strong>Ответ: B) 31337</strong> — В руководствах упоминается использование ENSD (Eta Noise Seed Delta) со значением 31337 для лучшей воспроизводимости.</div>
+    </div>
+
+    <!-- Q9 -->
+    <div class="q-card" data-correct="C">
+      <div class="q-number">9</div>
+      <p class="q-text">Для какого типа изображений DreamShaper 8 показывает наилучшие результаты?</p>
+      <ul class="options">
+        <li data-val="A"><span class="letter">A</span>Сцены с большим количеством объектов вдали</li>
+        <li data-val="B"><span class="letter">B</span>Групповые портреты</li>
+        <li data-val="C"><span class="letter">C</span>Изображения с одним основным объектом в кадре</li>
+        <li data-val="D"><span class="letter">D</span>Пейзажи без выраженного фокуса</li>
+      </ul>
+      <div class="explanation"><strong>Ответ: C)</strong> — Руководство по модели указывает, что DreamShaper 8 лучше всего работает с изображениями, где в кадре находится один основной объект.</div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="q-card" data-correct="D">
+      <div class="q-number">10</div>
+      <p class="q-text">Какой параметр определяет, насколько сильно итоговое изображение в img2img будет отличаться от исходного?</p>
+      <ul class="options">
+        <li data-val="A"><span class="letter">A</span>steps</li>
+        <li data-val="B"><span class="letter">B</span>guidance_scale</li>
+        <li data-val="C"><span class="letter">C</span>prompt_strength</li>
+        <li data-val="D"><span class="letter">D</span>denoising_strength</li>
+      </ul>
+      <div class="explanation"><strong>Ответ: D) denoising_strength</strong> — Параметр denoising_strength в режиме img2img контролирует степень отклонения от исходного изображения. Выше значение — больше изменений.</div>
+    </div>
+
+  </main>
+
+  <footer class="footer">DreamShaper 8 Quiz © 2026 — Stable Diffusion Fine-tuning</footer>
+
+  <script type="text/javascript">
+    // <![CDATA[
+    (function () {
+      const cards = document.querySelectorAll('.q-card');
+      const banner = document.getElementById('scoreBanner');
+      const scoreNum = document.getElementById('scoreNum');
+      let answered = {};
+
+      cards.forEach(function (card) {
+        const correct = card.getAttribute('data-correct');
+        const items = card.querySelectorAll('.options li');
+        items.forEach(function (li) {
+          li.addEventListener('click', function () {
+            if (answered[card]) return;
+            answered[card] = true;
+
+            const val = li.getAttribute('data-val');
+            if (val === correct) {
+              li.classList.add('correct');
+            } else {
+              li.classList.add('wrong');
+              items.forEach(function (x) {
+                if (x.getAttribute('data-val') === correct) {
+                  x.classList.add('correct');
+                }
+              });
+            }
+            card.querySelector('.explanation').classList.add('show');
+            updateScore();
+          });
+        });
+      });
+
+      function updateScore() {
+        var score = 0;
+        cards.forEach(function (card) {
+          if (!answered[card]) return;
+          var correct = card.getAttribute('data-correct');
+          var sel = card.querySelector('.options li.correct');
+          if (sel && sel.getAttribute('data-val') === correct && !sel.classList.contains('wrong')) {
+            score++;
+          }
+        });
+        scoreNum.textContent = score + ' / ' + cards.length;
+        if (Object.keys(answered).length === cards.length) {
+          banner.classList.add('show');
+        }
+      }
+    })();
+    // ]]>
+  </script>
+
+</body>
+</html>
